@@ -1,28 +1,10 @@
 # RAGnify — AI-Powered Document Chatbot for Apple 10-K Reports
 
-**RAGnify** is a Retrieval-Augmented Generation (RAG) application that allows users to ask questions about Apple's 10-K annual report using natural language. Instead of manually searching through a lengthy PDF, users can ask questions and receive relevant answers generated using document retrieval and Generative AI.
+**RAGnify** is a Retrieval-Augmented Generation (RAG) application that answers questions about [Apple's 2026 Form 10-K](Backend/data/apple_10k_2026.pdf). Ask a question in plain English and the chatbot retrieves relevant passages from the report to help Gemini answer it.
 
 Built with **Python, Flask, FAISS, Hugging Face embeddings, and Google's Gemini API**, RAGnify transforms a static PDF into an interactive knowledge assistant.
 
-**Current Project Focus:** As of now, RAGnify mainly focuses on the **backend**, including PDF processing, text chunking, embedding generation, vector search, API development, and LLM integration. A complete frontend interface can be added in a future phase.
-
-## Run locally
-
-1. From the project folder, create a virtual environment with `python -m venv .venv` and activate it. In PowerShell, run `.\.venv\Scripts\Activate.ps1`. On macOS or Linux, run `source .venv/bin/activate`.
-2. Install the dependencies with `python -m pip install -r requirements.txt`.
-3. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to your own Gemini API key. Keep this file private.
-4. Run `python batchjob.py` to download the embedding model and build the local FAISS index from `documents/apple.pdf`. Only load an index you built yourself.
-5. Start the Flask development server with `python app.py`.
-
-Send a JSON request to `POST http://127.0.0.1:5000/ask` using Postman or another HTTP client.
-
-```json
-{
-  "question": "Which risks does Apple describe in its annual report?"
-}
-```
-
-The API returns the answer in the `result` field. Your question and the retrieved passages are sent to Gemini.
+**Current Project Focus:** The [backend](Backend/) includes a PDF indexing script and a Flask API. You can [run it locally](#run-locally) and ask questions through Postman.
 
 ## 🎯 Problem It Solves
 
@@ -68,7 +50,7 @@ RAGnify demonstrates a document-question-answering approach that can be applied 
 - **LLM Provider:** Google Gemini API
 - **Embeddings:** Hugging Face Sentence Transformers
 - **Vector Search:** FAISS
-- **Document Processing:** PyPDF / PyPDFLoader
+- **Document Processing:** pypdf (`PdfReader`)
 - **Text Splitting:** LangChain Text Splitters
 
 ## 🔄 How It Works
@@ -102,5 +84,48 @@ The objective of RAGnify is to demonstrate how Retrieval-Augmented Generation ca
 - Integrating an external LLM API.
 - Testing API endpoints using Postman.
 - Understanding how document retrieval and LLMs work together.
+
+## Run locally
+
+<details>
+<summary><strong>Set up the backend and try a question in Postman</strong></summary>
+
+Start in the repository root. Create a Python virtual environment inside the [Backend](Backend/) folder.
+
+```sh
+cd Backend
+python -m venv .venv
+```
+
+Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Then install the [dependencies](Backend/requirements.txt).
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Create `Backend/.env` with the following line and replace the placeholder with your Gemini API key. Keep this file private.
+
+```dotenv
+GEMINI_API_KEY=your_key_here
+```
+
+Run [Batch_job.py](Backend/Batch_job.py) once to download the embedding model and build the FAISS index. Only load an index you built yourself. Then start the [Flask API](Backend/app.py).
+
+```sh
+python Batch_job.py
+python app.py
+```
+
+In Postman, send a `POST` request to `http://127.0.0.1:5000/ask`. Choose **Body → raw → JSON** and enter this question.
+
+```json
+{
+  "question": "How many full-time equivalent employees did Apple have on September 26, 2026?"
+}
+```
+
+The API sends your question and the retrieved passages to Gemini and returns the answer in the `result` field. To check the answer, see **Human Capital** on PDF page 8 of the [annual report](Backend/data/apple_10k_2026.pdf). Apple reported approximately **167,000** full-time equivalent employees.
+
+</details>
 
 **RAGnify — Turning lengthy documents into information users can ask questions about.**

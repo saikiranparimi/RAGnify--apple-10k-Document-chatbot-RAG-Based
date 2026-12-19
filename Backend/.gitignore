@@ -1,7 +1,6 @@
 # Local credentials and configuration
 .env
 .env.*
-!.env.example
 
 # Virtual environments and Python caches
 venv/
@@ -10,8 +9,13 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Regenerate the index from documents/apple.pdf with batchjob.py
+# Build the index locally with Batch_job.py
 faiss_db/
+*.faiss
+*.pkl
 
-# Local draft of the application
-/requirments.txt.txt
+# Local editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

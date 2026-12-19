@@ -1,15 +1,16 @@
+"""Build a local FAISS index from Apple's annual report."""
+
+from pathlib import Path
+
 from pypdf import PdfReader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
-import faiss # Used to know the embedding length (vector length)
-from langchain_community.vectorstores import FAISS # For creating Database
-from google import genai
+from langchain_community.vectorstores import FAISS
 
 
-#STEP 1 : LOAD PDF
-
-pdf_path = "documents/apple.pdf"
+BASE_DIR = Path(__file__).resolve().parent
+pdf_path = BASE_DIR / "data" / "apple_10k_2026.pdf"
 
 reader = PdfReader(pdf_path)
 
@@ -21,7 +22,7 @@ for page_number, page in enumerate(reader.pages):
     document = Document(
         page_content=text,
         metadata={
-            "source": pdf_path,
+            "source": pdf_path.relative_to(BASE_DIR).as_posix(),
             "page": page_number
         }
     )
@@ -60,6 +61,6 @@ vectorstore = FAISS.from_documents(
 
 # STEP 5: SAVE FAISS DATABASE
 
-vectorstore.save_local("faiss_db")
+vectorstore.save_local(str(BASE_DIR / "faiss_db"))
 
 print("FAISS database saved successfully!")
